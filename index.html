@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#070b1d" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="رودمپ SOC" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+
+<title>رودمپ SOC Tier 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#070b1d; --bg2:#120a2e; --card:#101736; --card2:#0c1230;
+    --ink:#f2f5ff; --muted:#a7b0d8; --line:rgba(148,163,255,.18);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); font-family:"Vazirmatn",system-ui,sans-serif;
+    background:
+      radial-gradient(700px 420px at 88% -60px, rgba(124,58,237,.35), transparent 65%),
+      radial-gradient(640px 400px at 4% 240px, rgba(8,145,178,.28), transparent 65%),
+      radial-gradient(560px 380px at 55% 1100px, rgba(219,39,119,.14), transparent 65%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg2) 55%, var(--bg) 100%);
+    background-attachment:fixed;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:radial-gradient(rgba(148,163,255,.13) 1.2px, transparent 1.3px);
+    background-size:26px 26px;
+  }
+  main{position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:18px 16px 64px}
+  .ltr{direction:ltr; unicode-bidi:embed; font-weight:700}
+
+  /* ---------- Roadmap header ---------- */
+  section.roadmap{margin-top:6px}
+  .rm-head{
+    border-radius:24px; padding:22px; position:relative; overflow:hidden;
+    background:linear-gradient(150deg, color-mix(in srgb, var(--rc) 26%, #0b1030), #0b1030 70%);
+    border:1px solid color-mix(in srgb, var(--rc) 55%, transparent);
+    box-shadow:0 14px 40px rgba(2,6,23,.55), 0 0 30px color-mix(in srgb, var(--rc) 22%, transparent);
+  }
+  .rm-head h2{margin:0; font-size:clamp(23px,4.6vw,32px); font-weight:900}
+  .rm-meta{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:16px}
+  .big-pct{font-size:30px; font-weight:900; color:#fff; line-height:1}
+  .bar{flex:1 1 180px; height:14px; border-radius:99px; background:rgba(2,6,23,.55); border:1px solid var(--line); overflow:hidden}
+  .bar i{
+    display:block; height:100%; width:0%; border-radius:99px;
+    background:linear-gradient(90deg, var(--rc), #fff3);
+    box-shadow:0 0 14px var(--rc);
+    transition:width .6s cubic-bezier(.22,1,.36,1);
+  }
+  .reset-btn{
+    min-height:44px; padding:8px 18px; border-radius:99px; cursor:pointer;
+    background:rgba(2,6,23,.45); color:#fff; border:1px solid var(--line);
+    font-family:inherit; font-size:14px; font-weight:700;
+  }
+  .reset-btn:hover{border-color:var(--rc)}
+  .celebrate{
+    display:none; margin-top:16px; padding:14px 16px; border-radius:16px; text-align:center;
+    font-weight:900; font-size:17px; color:#08130c;
+    background:linear-gradient(90deg,#4ade80,#22d3ee,#a78bfa,#f472b6);
+  }
+  .celebrate.show{display:block; animation:pop .45s cubic-bezier(.22,1.4,.36,1)}
+
+  /* ---------- The wavy snake map + zoom ---------- */
+  .map-controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:18px}
+  .nav-btn{
+    min-height:44px; padding:8px 18px; border-radius:99px; cursor:pointer;
+    background:linear-gradient(160deg, rgba(244,114,182,.22), rgba(167,139,250,.14));
+    color:#fff; border:1px solid rgba(244,114,182,.5);
+    font-family:inherit; font-size:14px; font-weight:800;
+    transition:border-color .18s ease, box-shadow .18s ease;
+  }
+  .nav-btn:hover{border-color:#f472b6; box-shadow:0 0 16px rgba(244,114,182,.3)}
+  .zoom-group{
+    display:inline-flex; align-items:center; gap:8px; margin-inline-start:auto;
+    padding:5px; border-radius:99px;
+    background:rgba(2,6,23,.45); border:1px solid rgba(103,232,249,.45);
+  }
+  .zoom-btn{
+    width:44px; height:44px; border-radius:50%; cursor:pointer; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(160deg, rgba(34,211,238,.25), rgba(167,139,250,.16));
+    color:#fff; border:1px solid rgba(103,232,249,.55);
+    font-family:inherit; transition:border-color .18s ease, box-shadow .18s ease;
+  }
+  .zoom-btn:hover{border-color:#67e8f9; box-shadow:0 0 14px rgba(34,211,238,.35)}
+  .zoom-btn svg{width:20px; height:20px; stroke:#fff; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
+  .zoom-btn.fit{width:auto; padding:0 16px; border-radius:99px; font-size:13.5px; font-weight:800; gap:7px}
+  .zoom-pct{min-width:52px; text-align:center; font-size:15px; font-weight:900; color:#a5f3fc}
+  .map-viewport{
+    direction:ltr; position:relative; overflow:auto; margin-top:12px; height:420px;
+    border-radius:24px; border:1px solid rgba(148,163,255,.25);
+    background:
+      radial-gradient(600px 300px at 85% 0%, rgba(124,58,237,.16), transparent 65%),
+      radial-gradient(520px 300px at 10% 100%, rgba(8,145,178,.14), transparent 65%),
+      #080d24;
+    box-shadow:0 18px 50px rgba(2,6,23,.6), inset 0 0 60px rgba(2,6,23,.5);
+    cursor:grab; scrollbar-width:thin; scrollbar-color:#a78bfa rgba(2,6,23,.4);
+    touch-action:none; overscroll-behavior:contain;
+  }
+  .map-viewport.grabbing{cursor:grabbing}
+  .map-viewport::-webkit-scrollbar{height:10px; width:10px}
+  .map-viewport::-webkit-scrollbar-track{background:rgba(2,6,23,.4)}
+  .map-viewport::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6); border-radius:99px}
+  .map-scaler{position:relative; margin:0 auto; width:4560px; height:1340px}
+  .map-canvas{
+    position:absolute; left:0; top:0; width:4560px; height:1340px; display:block;
+    transform-origin:0 0; user-select:none; -webkit-user-select:none;
+  }
+  .map-canvas svg.road-svg{position:absolute; inset:0; z-index:0}
+  .road-main{filter:drop-shadow(0 0 10px rgba(167,139,250,.45))}
+
+  /* start / finish markers on the path */
+  .marker{position:absolute; z-index:3; width:0; height:0}
+  .marker .pin{
+    position:absolute; left:-26px; top:-26px; width:52px; height:52px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    border:3px solid #fff;
+  }
+  .marker .pin svg{width:25px; height:25px; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+  .marker.start .pin{background:linear-gradient(140deg,#22d3ee,#34d399); box-shadow:0 0 22px rgba(52,211,153,.55)}
+  .marker.start .pin svg{stroke:#06281c}
+  .marker.end .pin{background:linear-gradient(140deg,#fbbf24,#f472b6); border-color:#fde68a; box-shadow:0 0 24px rgba(251,191,36,.55)}
+  .marker.end .pin svg{stroke:#3b0764}
+  .marker .tag{
+    position:absolute; left:50%; transform:translateX(-50%); top:-80px; white-space:nowrap;
+    font-size:13px; font-weight:900; color:#08130c; padding:4px 14px; border-radius:99px;
+  }
+  .marker.start .tag{background:#34d399; top:auto; bottom:-80px}
+  .marker.end .tag{background:#fbbf24}
+
+  /* ---------- Stations on the path ---------- */
+  .station{position:absolute; z-index:2; width:0; height:0; cursor:pointer}
+  .station:hover{z-index:5}
+  .node{
+    position:absolute; left:-30px; top:-30px; width:60px; height:60px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--c) 65%, #fff), var(--c) 62%, color-mix(in srgb, var(--c) 55%, #000));
+    border:3px solid color-mix(in srgb, var(--c) 80%, #fff);
+    box-shadow:0 0 0 5px rgba(7,11,29,.92), 0 0 22px color-mix(in srgb, var(--c) 55%, transparent);
+    transition:filter .25s ease;
+    z-index:2;
+  }
+  .node svg{width:28px; height:28px; stroke:#0b1030; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round}
+  .node .node-check{
+    position:absolute; inset:0; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:color-mix(in srgb, var(--c) 88%, #052e16); opacity:0; transform:scale(.5); transition:all .3s cubic-bezier(.22,1.5,.36,1);
+  }
+  .node .node-check svg{stroke:#fff; width:30px; height:30px; stroke-width:3}
+  .card{
+    position:absolute; top:44px; left:-144px; width:288px;
+    direction:rtl; text-align:right;
+    border-radius:20px; padding:14px 14px 11px;
+    background:linear-gradient(165deg, color-mix(in srgb, var(--c) 13%, var(--card)), var(--card2));
+    border:1px solid color-mix(in srgb, var(--c) 38%, transparent);
+    box-shadow:0 14px 34px rgba(2,6,23,.55);
+    transition:border-color .25s ease, box-shadow .25s ease;
+  }
+  /* stem joining the node to its card */
+  .card::before{
+    content:""; position:absolute; top:-44px; left:50%; width:4px; height:44px;
+    transform:translateX(-50%);
+    background:linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 25%, transparent));
+    border-radius:99px; opacity:.8;
+  }
+  /* cards of top-wave stations sit above their node */
+  .station.up .card{top:auto; bottom:44px}
+  .station.up .card::before{
+    top:auto; bottom:-44px;
+    background:linear-gradient(0deg, var(--c), color-mix(in srgb, var(--c) 25%, transparent));
+  }
+  .station:hover .card{box-shadow:0 16px 38px rgba(2,6,23,.6), 0 0 18px color-mix(in srgb, var(--c) 25%, transparent)}
+  .card-top{display:flex; align-items:flex-start; gap:9px}
+  .card h3{margin:0; font-size:16.5px; font-weight:800; line-height:1.6; flex:1}
+  .card h3 .en{color:var(--c); font-size:13.5px}
+  .tick{
+    flex:0 0 auto; width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    border:2.5px solid var(--c); background:rgba(2,6,23,.4); transition:all .25s cubic-bezier(.22,1.4,.36,1);
+  }
+  .tick svg{width:24px; height:24px; stroke:#fff; fill:none; stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; opacity:0; transform:scale(.4) rotate(-14deg); transition:all .28s cubic-bezier(.22,1.6,.36,1)}
+  .card p{margin:8px 0 0; color:var(--muted); font-size:13.5px; line-height:1.95}
+  .badges{display:flex; flex-wrap:wrap; gap:7px; margin-top:11px}
+  .badge{font-size:12px; font-weight:700; padding:4px 11px; border-radius:99px; border:1px solid; line-height:1.7}
+  .b-must{color:#fda4af; border-color:rgba(251,113,133,.5); background:rgba(251,113,133,.12)}
+  .b-done{color:#86efac; border-color:rgba(74,222,128,.5); background:rgba(74,222,128,.12)}
+  .b-prog{color:#fcd34d; border-color:rgba(251,191,36,.5); background:rgba(251,191,36,.12)}
+  .b-later{color:#c4b5fd; border-color:rgba(167,139,250,.5); background:rgba(167,139,250,.12)}
+  .b-test{color:#7dd3fc; border-color:rgba(56,189,248,.5); background:rgba(56,189,248,.12)}
+  .b-info{color:#a7b0d8; border-color:var(--line); background:rgba(148,163,255,.08)}
+
+  /* sub-steps */
+  .subs{display:flex; flex-wrap:wrap; gap:9px; margin-top:13px}
+  .sub{
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer; min-height:44px;
+    padding:7px 14px 7px 10px; border-radius:99px; font-size:13.5px; font-weight:700; color:var(--ink);
+    background:rgba(2,6,23,.45); border:1.5px solid color-mix(in srgb, var(--c) 45%, transparent);
+    transition:all .2s ease;
+  }
+  .sub.on{background:color-mix(in srgb, var(--c) 30%, #0b1030); border-color:var(--c)}
+  .tickbox{
+    appearance:none; -webkit-appearance:none; flex:0 0 auto; width:44px; height:44px; margin:0;
+    border-radius:14px; cursor:pointer;
+    border:2.5px solid var(--c); background-color:rgba(2,6,23,.4);
+    background-repeat:no-repeat; background-position:center; background-size:24px;
+    transition:all .25s cubic-bezier(.22,1.4,.36,1);
+  }
+  .tickbox:checked{
+    background-color:var(--c);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
+    box-shadow:0 0 16px color-mix(in srgb, var(--c) 65%, transparent); transform:scale(1.06);
+  }
+  .dotbox{
+    appearance:none; -webkit-appearance:none; width:24px; height:24px; margin:0; border-radius:50%;
+    flex:0 0 auto; cursor:pointer; border:2px solid var(--c); background-color:transparent;
+    background-repeat:no-repeat; background-position:center; background-size:14px;
+    transition:all .2s ease;
+  }
+  .dotbox:checked{
+    background-color:var(--c);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1030' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
+  }
+  .station:has(.tickbox:focus-visible) .card, .sub:has(input:focus-visible){outline:2.5px solid #fff; outline-offset:3px}
+
+  /* done state */
+  .station.done .node .node-check{opacity:1; transform:scale(1)}
+  .station.done .tick{background:var(--c); box-shadow:0 0 16px color-mix(in srgb, var(--c) 65%, transparent); transform:scale(1.06)}
+  .station.done .tick svg{opacity:1; transform:scale(1) rotate(0)}
+  .station.done .card{border-color:var(--c); box-shadow:0 0 20px color-mix(in srgb, var(--c) 28%, transparent), 0 14px 34px rgba(2,6,23,.55)}
+  .station.done h3{text-decoration:line-through; text-decoration-color:var(--c); text-decoration-thickness:2.5px}
+  .station.partial .node{filter:saturate(1.25)}
+  @keyframes pop{0%{transform:scale(.92)}100%{transform:scale(1)}}
+  .station.just-done .card{animation:pop .4s cubic-bezier(.22,1.4,.36,1)}
+  .station.just-done .node{animation:pop .4s cubic-bezier(.22,1.4,.36,1)}
+
+  .confetti{position:fixed; top:-14px; width:11px; height:16px; z-index:60; pointer-events:none; border-radius:3px}
+  footer{margin-top:44px; text-align:center; color:var(--muted); font-size:13.5px; line-height:2.1}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{animation:none !important; transition:none !important}
+  }
+</style>
+</head>
+<body>
+<main>
+  <!-- ===== The employer roadmap ===== -->
+  <section class="roadmap" id="rm-employer" style="--rc:#f472b6">
+    <div class="rm-head">
+      <h2>رودمپ کارفرما — لیستی که بهت دادند</h2>
+      <div class="rm-meta">
+        <span class="big-pct" data-pct>۰٪</span>
+        <div class="bar"><i data-bar></i></div>
+        <button class="reset-btn" type="button" data-reset>برگرد به وضعیت فعلی من</button>
+      </div>
+      <div class="celebrate" data-celebrate>لیست کارفرما کامل شد — برای تست‌شان آماده‌ای!</div>
+    </div>
+
+    <div class="map-controls">
+      <button class="nav-btn" type="button" data-nav="start">شروع مسیر</button>
+      <button class="nav-btn" type="button" data-nav="prev">ایستگاه قبلی</button>
+      <button class="nav-btn" type="button" data-nav="next">ایستگاه بعدی</button>
+      <button class="nav-btn" type="button" data-nav="end">پایان مسیر</button>
+      <span class="zoom-group">
+        <button class="zoom-btn" type="button" data-zoom="out" aria-label="کوچک‌نمایی"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <span class="zoom-pct" data-zoom-label>۱۰۰٪</span>
+        <button class="zoom-btn" type="button" data-zoom="in" aria-label="بزرگ‌نمایی"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="zoom-btn fit" type="button" data-zoom="fit"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>کل مسیر</button>
+      </span>
+    </div>
+
+    <div class="map-viewport" id="map-viewport">
+      <div class="map-scaler" id="map-scaler">
+      <div class="map-canvas" id="map-canvas">
+        <svg class="road-svg" width="4560" height="1340" viewBox="0 0 4560 1340" aria-hidden="true">
+          <defs>
+            <linearGradient id="roadGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#22d3ee"/>
+              <stop offset="22%" stop-color="#a78bfa"/>
+              <stop offset="45%" stop-color="#f472b6"/>
+              <stop offset="65%" stop-color="#fbbf24"/>
+              <stop offset="85%" stop-color="#34d399"/>
+              <stop offset="100%" stop-color="#60a5fa"/>
+            </linearGradient>
+          </defs>
+          <!-- faint geometric diamonds -->
+          <g fill="none" stroke="rgba(148,163,255,.10)" stroke-width="1.5">
+            <path d="M2280 90 l52 52 -52 52 -52 -52z"/>
+            <path d="M900 1150 l60 60 -60 60 -60 -60z"/>
+            <path d="M3660 1120 l48 48 -48 48 -48 -48z"/>
+            <path d="M1240 130 l40 40 -40 40 -40 -40z"/>
+            <circle cx="2980" cy="1180" r="42"/>
+            <circle cx="560" cy="150" r="32"/>
+          </g>
+          <!-- track -->
+          <path d="M4470 460 L4340 460 C4180 460 4180 840 4020 840 C3860 840 3860 460 3700 460 C3540 460 3540 840 3380 840 C3220 840 3220 460 3060 460 C2900 460 2900 840 2740 840 C2580 840 2580 460 2420 460 C2260 460 2260 840 2100 840 C1940 840 1940 460 1780 460 C1620 460 1620 840 1460 840 C1300 840 1300 460 1140 460 C980 460 980 840 820 840 C660 840 660 460 500 460 C340 460 340 840 180 840 L70 840" fill="none" stroke="#1b2452" stroke-width="17" stroke-linecap="round"/>
+          <!-- glowing road -->
+          <path class="road-main" d="M4470 460 L4340 460 C4180 460 4180 840 4020 840 C3860 840 3860 460 3700 460 C3540 460 3540 840 3380 840 C3220 840 3220 460 3060 460 C2900 460 2900 840 2740 840 C2580 840 2580 460 2420 460 C2260 460 2260 840 2100 840 C1940 840 1940 460 1780 460 C1620 460 1620 840 1460 840 C1300 840 1300 460 1140 460 C980 460 980 840 820 840 C660 840 660 460 500 460 C340 460 340 840 180 840 L70 840" fill="none" stroke="url(#roadGrad)" stroke-width="9" stroke-linecap="round"/>
+          <!-- dashed centre line -->
+          <path d="M4470 460 L4340 460 C4180 460 4180 840 4020 840 C3860 840 3860 460 3700 460 C3540 460 3540 840 3380 840 C3220 840 3220 460 3060 460 C2900 460 2900 840 2740 840 C2580 840 2580 460 2420 460 C2260 460 2260 840 2100 840 C1940 840 1940 460 1780 460 C1620 460 1620 840 1460 840 C1300 840 1300 460 1140 460 C980 460 980 840 820 840 C660 840 660 460 500 460 C340 460 340 840 180 840 L70 840" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5" stroke-dasharray="3 15" stroke-linecap="round"/>
+          <!-- direction chevrons at the wave crossings -->
+          <g fill="#0b1030">
+            <path d="M4180 636 l13 20 h-26z"/>
+            <path d="M3860 664 l-13 -20 h26z"/>
+            <path d="M3540 636 l13 20 h-26z"/>
+            <path d="M3220 664 l-13 -20 h26z"/>
+            <path d="M2900 636 l13 20 h-26z"/>
+            <path d="M2580 664 l-13 -20 h26z"/>
+            <path d="M2260 636 l13 20 h-26z"/>
+            <path d="M1940 664 l-13 -20 h26z"/>
+            <path d="M1620 636 l13 20 h-26z"/>
+            <path d="M1300 664 l-13 -20 h26z"/>
+            <path d="M980 636 l13 20 h-26z"/>
+            <path d="M660 664 l-13 -20 h26z"/>
+            <path d="M340 636 l13 20 h-26z"/>
+          </g>
+        </svg>
+
+        <div class="marker start" style="left:4470px; top:460px">
+          <span class="tag">شروع</span>
+          <span class="pin"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+        </div>
+        <div class="marker end" style="left:70px; top:840px">
+          <span class="tag">پایان مسیر</span>
+          <span class="pin"><svg viewBox="0 0 24 24"><path d="M6 21V4"/><path d="M6 5c3-1.8 6 1.6 11 .2v8.6c-5 1.4-8-2-11-.2"/></svg></span>
+        </div>
+
+        <label class="station up" style="--c:#22d3ee; left:4340px; top:460px">
+          <span class="node">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>
+            <span class="node-check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          </span>
+          <span class="card">
+            <span class="card-top">
+              <h3>۱ ـ نتورک‌پلاس <span class="en ltr">Network+</span></h3>
+              <input class="tickbox" type="checkbox" checked aria-label="تیک این ایستگاه" />
+            </span>
+            <p>فونداسیون شبکه: TCP/IP، پورت‌ها و پروتکل‌ها، DNS و DHCP. دانشش برای هر آلارمی که در SOC می‌خوانی واجب است.</p>
+            <span class="badges"><span class="badge b-done">تمام شده</span></span>
+          </span>
+        </label>
+
+        <label class="station" style="--c:#facc15; left:4020px; top:840px">
+          <span class="node">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="13" rx="2"/><path d="M7 9l3 3-3 3M12.5 15.5H17M9 21h6"/></svg>
+            <span class="node-check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          </span>
+          <span class="card">
+            <span class="card-top">
+              <h3>۲ ـ ال‌پیک <span class="en ltr">LPIC</span></h3>
+              <input class="tickbox" type="checkbox" aria-label="تیک این ایستگاه" />
+            </span>
+            <p>دانش لینوکس برای Tier 1 واجب است: ترمینال، پرمیشن‌ها، خواندن auth.log و secure و الگوی لاگین‌های SSH. ولی خود مدرک LPIC گیت استخدام Tier 1 نیست — نگذار کارت را عقب بیندازد؛ در حد کار با لینوکس و لاگ‌هایش کافی است.</p>
+            <span class="badges"><span class="badge b-later">دانشش واجب، مدرکش نه</span></span>
+          </span>
+        </label>
+
+        <label class="station up" style="--c:#f87171; left:3700px; top:460px">
+          <span class="node">
+            <svg viewBox="0 0 24 24"><path d="M8 10V7a4 4 0 018 0v3"/><rect x="5.5" y="10" width="13" height="9.5" rx="2"/><circle cx="12" cy="14.8" r="1.6"/></svg>
+            <span class="node-check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          </span>
+          <span class="card">
+            <span class="card-top">
+              <h3>۳ ـ سی‌ای‌اچ <span class="en ltr">CEH</span></h3>
+              <input class="tickbox" type="checkbox" checked aria-label="تیک این ایستگاه" />
+            </span>
+            <p>مدرک تهاجمی و تست نفوذ است، نه دفاعی. ولی چون کارفرمای تو صریحاً خواسته و خودشان گفته‌اند با داشتنش Security+ برای تست‌شان لازم نیست، داشتنش اینجا به نفعت است.</p>
+            <span class="badges"><span class="badge b-done">تمام شده</span><span class="badge b-info">خواسته‌ی صریح کارفرما</span></span>
+          </span>
+        </label>
+
+        <div class="station has-subs" style="--c:#34d399; left:3380px; top:840px">
+          <span class="node">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="#0b1030"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4"/></svg>
+            <span class="node-check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          </span>
+          <span class="card">
+            <span class="card-top">
+              <h3>۴ ـ دوره SOC Tier 1 <span class="en ltr">SOC T1 Course</span></h3>
+              <span class="tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+            </span>
+            <p>همان دوره‌ای که داری می‌بینی — نزدیک‌ترین چیز به کار واقعی Tier 1: تریاژ آلارم، تشخیص فالس‌پازیتیو و اسکلیت درست. دو سکشن باقی‌مانده‌اش قدم بعدی توست.</p>
+            <span class="badges"><span class="badge b-prog">در حال انجام: ۴ از ۶ سکشن</span></span>
+            <span class="subs">
+              <label class="sub on"><input class="dotbox" type="checkbox" checked />سکشن ۱</label>
+              <label class="sub on"><input class="dotbox" type="checkbox" checked />سکشن ۲</label>
+              <label class="sub on"><input class="dotbox" type="checkbox" checked />سکشن ۳</label>
+              <label class="sub on"><input class="dotbox" type="checkbox" checked />سکشن ۴</label>
+              <label class="sub"><input class="dotbox" type="checkbox" />سکشن ۵</label>
+              <label class="sub"><input class="dotbox" type="checkbox" />سکشن ۶</label>
+            </span>
+          </span>
+        </div>
+
+        <div class="station has-subs up" style="--c:#fb923c; left:3060px; top:460px">
+          <span class="node">
+            <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+            <span class="node-check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          </span>
+          <span class="card">
+            <span class="card-top">
+              <h3>۵ ـ اسپلانک <span class="en ltr">Splunk</span></h3>
+              <span class="tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+            </span>
+            <p>SIEM اصلی مسیر تو: سرچ و فیلتر و دستورات پایه SPL و رفتن از روی آلارم به ایونت خام. دو فاندامنتال باقی‌مانده را بعد از تمام‌کردن دوره SOC ببند.</p>
+            <span class="badges"><span class="badge b-prog">در حال انجام: ۱ از ۳ فاندامنتال</span></span>
+            <span class="subs">
+              <label class="sub on"><input class="dotbox" type="checkbox" checked />فاندامنتال ۱</label>
+              <label class="sub"><input class="dotbox" type="checkbox" />فاندامنتال ۲</label>
+              <label class="sub"><input class="dotbox" type="checkbox" />فاندامنتال ۳</label>
+            </span>
+          </span>
+        </div>
+
+        <label class="station" style="--c:#2dd4bf; left:2740px; top:840px">
+          <span class="node">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9L18 18M18 6l-2.1 2.1M8.1 15.9L6 18"/></svg>
+            <span class="node-check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          </span>
+          <span class="card">
+            <span class="card-top">
+              <h3>۶ ـ الاستیک <span class="en ltr">Elastic SIEM</span></h3>
+              <input class="tickbox" type="checkbox" aria-label="تیک این ایستگاه" />
+            </span>
+            <p>SIEM دوم — بعد از اسپلانک، نه همزمان با آن. وقتی اسپلانک جا افتاد، مفهوم‌ها منتقل می‌شوند و KQL الاستیک ساده‌تر از SPL است.</p>
+            <span class="badges"><span class="badge b-later">بعد از Splunk</span></span>
+          </span>
+        </label>
+
+        <label class="station up" style="--c:#38bdf8; left:2420px; top:460px">
+          <span class="node">
+            <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v13a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 18.5z"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></svg>
+            <span class="node-check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          </span>
+          <span class="card">
+            <span class="card-top">
+              <h3>۷ ـ سیسمان <span class="en ltr">Sysmon</span></h3>
+              <input class="tickbox" type="checkbox" aria-label="تیک این ایستگاه" />
+            </span>
+            <p>در حد شناختن ایونت‌هایش کافی است: ایونت ۱ ساخت پروسس، ۳ اتصال شبکه، ۱۱ ساخت فایل و ۱۳ تغییر رجیستری. کانفیگ عمیق سیسمان کار Tier 2 است. از اینجا مسیر می‌پیچد و وارد ردیف پایین می‌شود.</p>
+            <span class="badges"><span class="badge b-info">فقط شناخت ایونت‌ها</span></span>
+          </span>
+        </label>
+
+        <label class="station" style="--c:#818cf8; left:2100px; top:840px">
+          <span class="node">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="11" rx="1.5"/><path d="M2.5 20h19M10 9l2.5 2.5L10 14M13.5 14H17"/></svg>
+            <span class="node-check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          </span>
+          <span class="card">
+            <span class="card-top">
+              <h3>۸ ـ سنز ۵۰۵ <span class="en ltr">SANS 505</span></h3>
+              <input class="tickbox" type="checkbox" aria-label="تیک این ایستگاه" />
+            </span>
+            <p>بزرگ‌ترین اضافه‌کاری لیست: امن‌سازی ویندوز و اتوماسیون با پاورشل است — کار ادمین و Tier 2، نه تحلیلگر Tier 1. اگر کارفرما اصرار دارد برای تست خودشان بخوانش، ولی بدان جایش اینجای مسیر نیست و نباید بقیه را عقب بیندازد.</p>
+            <span class="badges"><span class="badge b-later">فراتر از Tier 1</span></span>
+          </span>
+        </label>
+
+        <label class="station up" style="--c:#e879f9; left:1780px; top:460px">
+          <span class="node">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg>
+            <span class="node-check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          </span>
+          <span class="card">
+            <span class="card-top">
+              <h3>۹ ـ حملات مهم و میتره <span class="en ltr">Important Attacks + MITRE</span></h3>
+              <input class="tickbox" type="checkbox" aria-label="تیک این ایستگاه" />
+            </span>
+            <p>حملات پرتکرار را با چشم تشخیص در لاگ بخوان، نه اجراکردن: فیشینگ، بروت‌فورس و پسورد اسپری، بدافزار و باج‌افزار، حرکت جانبی — و وصل‌کردن هرکدام به تاکتیک و تکنیکش در MITRE ATT&amp;CK.</p>
+            <span class="badges"><span class="badge b-must">واجب — قلب تست</span></span>
+          </span>
+        </label>
+
+        <label class="station" style="--c:#4ade80; left:1460px; top:840px">
+          <span class="node">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3zM7 8l2 2-2 2M12.5 14.5H17"/></svg>
+            <span class="node-check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          </span>
+          <span class="card">
+            <span class="card-top">
+              <h3>۱۰ ـ حملات وب <span class="en ltr">Web Attacks</span></h3>
+              <input class="tickbox" type="checkbox" aria-label="تیک این ایستگاه" />
+            </span>
+            <p>SQL Injection و XSS و Path Traversal و وب‌شل و اسکنرها را در لاگ وب‌سرور و WAF بشناس. سؤال کلیدی Tier 1: حمله موفق شد یا فقط تلاش بود؟ بلاک WAF با پاسخ ۲۰۰ و اجرای payload زمین تا آسمان فرق دارد.</p>
+            <span class="badges"><span class="badge b-test">تست ۱ کارفرما</span></span>
+          </span>
+        </label>
+
+        <label class="station up" style="--c:#fbbf24; left:1140px; top:460px">
+          <span class="node">
+            <svg viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2L20 3.5M16.5 7l3 3M13.8 9.7l2.4 2.4"/></svg>
+            <span class="node-check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          </span>
+          <span class="card">
+            <span class="card-top">
+              <h3>۱۱ ـ حملات اکتیو دایرکتوری <span class="en ltr">AD Attacks</span></h3>
+              <input class="tickbox" type="checkbox" aria-label="تیک این ایستگاه" />
+            </span>
+            <p>پسورد اسپری در برابر بروت‌فورس، کربروستینگ (جهش ایونت ۴۷۶۹)، Pass-the-Hash و Pass-the-Ticket، و الگوی DCSync و Golden Ticket — این آخری‌ها را فقط بشناس و فوری اسکلیت کن. ایونت‌های کلیدی دامین‌کنترلر: 4624 و 4625 و 4648 و 4672 و 4740 و 4720 و اضافه‌شدن به گروه‌های ادمین.</p>
+            <span class="badges"><span class="badge b-test">تست ۲ کارفرما</span></span>
+          </span>
+        </label>
+
+        <label class="station" style="--c:#60a5fa; left:820px; top:840px">
+          <span class="node">
+            <svg viewBox="0 0 24 24"><path d="M5 12a10 10 0 0114 0M2.5 8.8a15 15 0 0119 0M8.2 15.3a5.5 5.5 0 017.6 0"/><circle cx="12" cy="18.6" r="1.5" fill="#0b1030"/></svg>
+            <span class="node-check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          </span>
+          <span class="card">
+            <span class="card-top">
+              <h3>۱۲ ـ حملات شبکه <span class="en ltr">Network Attacks</span></h3>
+              <input class="tickbox" type="checkbox" aria-label="تیک این ایستگاه" />
+            </span>
+            <p>اسکن پورت، ناهنجاری DNS مثل DGA و تانلینگ، بیکنینگ و C2 با فاصله‌های منظم به یک آی‌پی خارجی نادر، و حرکت جانبی با SMB و RDP و SSH از هاست‌های غیرمنتظره. منابع بررسی: فایروال، IDS، لاگ DNS و پروکسی و وایرشارک.</p>
+            <span class="badges"><span class="badge b-test">تست ۳ کارفرما</span></span>
+          </span>
+        </label>
+
+        <label class="station up" style="--c:#38bdf8; left:500px; top:460px">
+          <span class="node">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 9.5h17M6.5 7.2h.8M9 7.2h.8"/></svg>
+            <span class="node-check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          </span>
+          <span class="card">
+            <span class="card-top">
+              <h3>۱۳ ـ حملات ویندوز <span class="en ltr">Windows Attacks</span></h3>
+              <input class="tickbox" type="checkbox" aria-label="تیک این ایستگاه" />
+            </span>
+            <p>درخت پروسس مشکوک (آفیس که پاورشل باز می‌کند)، پاورشل انکودشده در ایونت ۴۱۰۴، ماندگاری با تسک زمان‌بندی‌شده (۴۶۹۸) و سرویس (۷۰۴۵)، کلیدهای Run رجیستری و پاک‌شدن لاگ ممیزی (۱۱۰۲).</p>
+            <span class="badges"><span class="badge b-test">تست ۴ کارفرما</span></span>
+          </span>
+        </label>
+
+        <label class="station" style="--c:#a3e635; left:180px; top:840px">
+          <span class="node">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="13" rx="2"/><path d="M7 9l3 3-3 3M12.5 15.5H17M9 21h6"/></svg>
+            <span class="node-check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+          </span>
+          <span class="card">
+            <span class="card-top">
+              <h3>۱۴ ـ حملات لینوکس <span class="en ltr">Linux Attacks</span></h3>
+              <input class="tickbox" type="checkbox" aria-label="تیک این ایستگاه" />
+            </span>
+            <p>بروت‌فورس SSH و مهم‌ترین الگو: موفقیت بعد از کلی تلاش ناموفق از یک آی‌پی. sudo غیرعادی، ساخت یوزر جدید با useradd، ماندگاری با cron و اتصال‌های خروجی عجیب — همه در auth.log یا secure و journalctl. ایستگاه آخر است؛ بعدش پرچم پایان مسیر.</p>
+            <span class="badges"><span class="badge b-test">تست ۵ کارفرما</span></span>
+          </span>
+        </label>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    ترتیب پیشنهادی از همین‌جا: دو سکشن آخر دوره SOC، بعد دو فاندامنتال آخر اسپلانک، بعد حملات و MITRE به ترتیب تست کارفرما — Web، AD، Network، Windows، Linux.
+  </footer>
+</main>
+
+<div id="confetti-root" aria-hidden="true"></div>
+
+<script>
+(function(){
+  var FA = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
+  function faNum(n){ return String(n).replace(/\d/g, function(d){ return FA[+d]; }); }
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var COLORS = ["#22d3ee","#a78bfa","#34d399","#fbbf24","#fb7185","#60a5fa","#e879f9","#fb923c"];
+
+  function confetti(){
+    if (reduced) return;
+    var root = document.getElementById("confetti-root");
+    for (var i = 0; i < 42; i++){
+      var p = document.createElement("span");
+      p.className = "confetti";
+      p.style.background = COLORS[i % COLORS.length];
+      p.style.right = (Math.random() * 100) + "vw";
+      root.appendChild(p);
+      animatePiece(p);
+    }
+  }
+  function animatePiece(p){
+    var drift = (Math.random() * 160 - 80);
+    var dur = 1900 + Math.random() * 1400;
+    var rot = Math.random() * 560 - 280;
+    var anim = p.animate([
+      { transform: "translate(0,-20px) rotate(0deg)", opacity: 1 },
+      { transform: "translate(" + drift + "px, 105vh) rotate(" + rot + "deg)", opacity: .9 }
+    ], { duration: dur, easing: "cubic-bezier(.2,.7,.4,1)" });
+    anim.onfinish = function(){ p.remove(); };
+  }
+
+  /* ---------- progress / ticking ---------- */
+  var sec = document.querySelector("section.roadmap");
+  var boxes = Array.prototype.slice.call(sec.querySelectorAll("input[type=checkbox]"));
+  var initial = boxes.map(function(b){ return b.checked; });
+  var celebrated = false;
+  var pctEl = sec.querySelector("[data-pct]");
+  var barEl = sec.querySelector("[data-bar]");
+  var celEl = sec.querySelector("[data-celebrate]");
+
+  function stationState(){
+    sec.querySelectorAll(".station").forEach(function(st){
+      var subs = st.querySelectorAll(".subs input[type=checkbox]");
+      var done, partial = false;
+      if (subs.length){
+        var checkedSubs = 0;
+        subs.forEach(function(s){ if (s.checked) checkedSubs++; });
+        done = checkedSubs === subs.length;
+        partial = checkedSubs > 0 && !done;
+        st.querySelectorAll(".sub").forEach(function(sub){
+          var inp = sub.querySelector("input");
+          sub.classList.toggle("on", inp.checked);
+        });
+      } else {
+        var main = st.querySelector(".tickbox");
+        done = !!(main && main.checked);
+      }
+      st.classList.toggle("done", done);
+      st.classList.toggle("partial", partial);
+    });
+  }
+
+  function update(celebrateCheck){
+    stationState();
+    var total = boxes.length;
+    var doneCount = boxes.filter(function(b){ return b.checked; }).length;
+    var pct = total ? Math.round(doneCount / total * 100) : 0;
+    pctEl.textContent = faNum(pct) + "٪";
+    barEl.style.width = pct + "%";
+    var full = pct === 100;
+    celEl.classList.toggle("show", full);
+    if (full && celebrateCheck && !celebrated){ celebrated = true; confetti(); }
+    if (!full) celebrated = false;
+  }
+
+  boxes.forEach(function(b){
+    b.addEventListener("change", function(){
+      var st = b.closest(".station");
+      update(true);
+      if (st && b.checked){
+        st.classList.remove("just-done");
+        void st.offsetWidth;
+        st.classList.add("just-done");
+      }
+    });
+  });
+
+  sec.querySelectorAll(".station.has-subs").forEach(function(st){
+    var tick = st.querySelector(".tick");
+    if (!tick) return;
+    tick.style.cursor = "pointer";
+    tick.setAttribute("role","button");
+    tick.setAttribute("aria-label","تیک‌زدن همه زیرمرحله‌ها");
+    tick.addEventListener("click", function(){
+      var subs = Array.prototype.slice.call(st.querySelectorAll(".subs input[type=checkbox]"));
+      var all = subs.every(function(s){ return s.checked; });
+      subs.forEach(function(s){ s.checked = !all; });
+      update(true);
+    });
+  });
+
+  sec.querySelector("[data-reset]").addEventListener("click", function(){
+    boxes.forEach(function(b, i){ b.checked = initial[i]; });
+    celebrated = false;
+    update(false);
+  });
+
+  update(false);
+
+  /* ---------- zoomable, pannable wavy snake map ---------- */
+  var vp = document.getElementById("map-viewport");
+  var scaler = document.getElementById("map-scaler");
+  var cv = document.getElementById("map-canvas");
+  var zoomLabel = sec.querySelector("[data-zoom-label]");
+  var CW = 4560, CH = 1340, MIN_S = 0.05, MAX_S = 1.5;
+  var scale = 1, userZoomed = false, suppressClick = false;
+  var stations = Array.prototype.slice.call(cv.querySelectorAll(".station"));
+  var idx = 0;
+
+  function clampS(s){ return Math.max(MIN_S, Math.min(MAX_S, s)); }
+
+  function applyScale(newScale, anchor){
+    scale = clampS(newScale);
+    cv.style.transform = "scale(" + scale + ")";
+    scaler.style.width = (CW * scale) + "px";
+    scaler.style.height = (CH * scale) + "px";
+    var maxH = Math.round(window.innerHeight * 0.8);
+    vp.style.height = Math.max(200, Math.min(CH * scale, maxH)) + "px";
+    zoomLabel.textContent = faNum(Math.round(scale * 100)) + "٪";
+    if (anchor){
+      vp.scrollLeft = anchor.cx * scale - anchor.ox;
+      vp.scrollTop = anchor.cy * scale - anchor.oy;
+    }
+  }
+  function centerAnchor(){
+    return {
+      cx: (vp.scrollLeft + vp.clientWidth / 2) / scale,
+      cy: (vp.scrollTop + vp.clientHeight / 2) / scale,
+      ox: vp.clientWidth / 2, oy: vp.clientHeight / 2
+    };
+  }
+  function fitZoom(){
+    applyScale(vp.clientWidth / CW, null);
+    vp.scrollLeft = 0; vp.scrollTop = 0;
+  }
+  document.querySelectorAll("[data-zoom]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var k = btn.getAttribute("data-zoom");
+      userZoomed = true;
+      if (k === "fit"){ fitZoom(); }
+      else if (k === "in"){ applyScale(scale * 1.3, centerAnchor()); }
+      else if (k === "out"){ applyScale(scale / 1.3, centerAnchor()); }
+    });
+  });
+  vp.addEventListener("wheel", function(e){
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    userZoomed = true;
+    var r = vp.getBoundingClientRect();
+    var ox = e.clientX - r.left, oy = e.clientY - r.top;
+    var anchor = { cx: (vp.scrollLeft + ox) / scale, cy: (vp.scrollTop + oy) / scale, ox: ox, oy: oy };
+    applyScale(scale * (e.deltaY < 0 ? 1.12 : 0.89), anchor);
+  }, { passive: false });
+
+  /* prev / next navigation along the wave */
+  function panToStation(i){
+    idx = Math.max(0, Math.min(stations.length - 1, i));
+    var el = stations[idx];
+    vp.scrollTo({
+      left: el.offsetLeft * scale - vp.clientWidth / 2,
+      top: el.offsetTop * scale - vp.clientHeight / 2,
+      behavior: reduced ? "auto" : "smooth"
+    });
+  }
+  document.querySelectorAll("[data-nav]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var k = btn.getAttribute("data-nav");
+      if (k === "start") panToStation(0);
+      else if (k === "end") panToStation(stations.length - 1);
+      else if (k === "prev") panToStation(idx - 1);
+      else if (k === "next") panToStation(idx + 1);
+    });
+  });
+  stations.forEach(function(st, i){
+    st.addEventListener("click", function(){ idx = i; });
+  });
+
+  /* drag to pan (mouse / touch / pen) + pinch to zoom.
+     The viewport is direction:ltr internally, so scrollLeft is the
+     standard 0-at-left model and the drag math stays simple. */
+  var pointers = new Map();
+  var drag = null, pinch = null;
+
+  function ptrDist(){
+    var pts = Array.from(pointers.values());
+    var dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  function ptrMid(){
+    var pts = Array.from(pointers.values());
+    return { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+  }
+  vp.addEventListener("pointerdown", function(e){
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1){
+      drag = { x: e.clientX, y: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop, moved: 0 };
+      vp.classList.add("grabbing");
+      try { e.target.setPointerCapture(e.pointerId); } catch (err) {}
+    } else if (pointers.size === 2){
+      drag = null;
+      var r = vp.getBoundingClientRect();
+      var mid = ptrMid();
+      var ox = mid.x - r.left, oy = mid.y - r.top;
+      pinch = {
+        d: ptrDist(), s: scale,
+        cx: (vp.scrollLeft + ox) / scale, cy: (vp.scrollTop + oy) / scale
+      };
+      userZoomed = true;
+    }
+  });
+  vp.addEventListener("pointermove", function(e){
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pointers.size === 2){
+      var r = vp.getBoundingClientRect();
+      var mid = ptrMid();
+      applyScale(pinch.s * ptrDist() / pinch.d, {
+        cx: pinch.cx, cy: pinch.cy,
+        ox: mid.x - r.left, oy: mid.y - r.top
+      });
+      suppressClick = true;
+    } else if (drag){
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      drag.moved = Math.max(drag.moved, Math.abs(dx), Math.abs(dy));
+      vp.scrollLeft = drag.sl - dx;
+      vp.scrollTop = drag.st - dy;
+    }
+  });
+  function endPointer(e){
+    var wasPinch = !!pinch;
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (pointers.size === 1 && !drag){
+      var p = Array.from(pointers.values())[0];
+      drag = { x: p.x, y: p.y, sl: vp.scrollLeft, st: vp.scrollTop, moved: 9 };
+    }
+    if (pointers.size === 0){
+      if (drag && drag.moved > 8) suppressClick = true;
+      if (wasPinch) suppressClick = true;
+      drag = null;
+      vp.classList.remove("grabbing");
+    }
+  }
+  vp.addEventListener("pointerup", endPointer);
+  vp.addEventListener("pointercancel", endPointer);
+  vp.addEventListener("click", function(e){
+    if (suppressClick){
+      suppressClick = false;
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+
+  fitZoom();
+  var resizeT = null;
+  window.addEventListener("resize", function(){
+    if (userZoomed) return;
+    clearTimeout(resizeT);
+    resizeT = setTimeout(fitZoom, 150);
+  });
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
+</body>
+</html>

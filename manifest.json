@@ -1,0 +1,27 @@
+{
+  "name": "رودمپ SOC Tier 1",
+  "short_name": "رودمپ SOC",
+  "description": "رودمپ گرافیکی SOC Tier 1 موکا — مسیر کارفرما با ۱۴ ایستگاه",
+  "start_url": "./index.html",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#070b1d",
+  "theme_color": "#070b1d",
+  "lang": "fa",
+  "dir": "rtl",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
